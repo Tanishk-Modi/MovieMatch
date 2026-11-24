@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "787196821963",
+    "project_id": "moviematch-a317b",
+    "storage_bucket": "moviematch-a317b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:787196821963:android:78177968a70b82fddbb64e",
+        "android_client_info": {
+          "package_name": "com.example.moviematch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDKT34byQjtofZByUzYTr_Rj6csEAsmfdM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
