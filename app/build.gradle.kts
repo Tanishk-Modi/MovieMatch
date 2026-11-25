@@ -42,6 +42,11 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
-    // Import the Firebase BoM
-    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    // Import Firebase nom, auth, and database
+    implementation(platform("com.google.firebase:firebase-bom:34.13.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+
+    // XML-based UI components
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
 }
