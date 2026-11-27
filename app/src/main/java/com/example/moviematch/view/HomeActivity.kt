@@ -35,7 +35,14 @@ class HomeActivity : AppCompatActivity() {
         }
 
         createButton.setOnClickListener {
-            // code
+            statusText.text = "Creating room..."
+            controller.createRoom { code ->
+                if (code != null) {
+                    statusText.text = "Room created: " + code
+                } else {
+                    statusText.text = "Couldn't create room. Try again."
+                }
+            }
         }
 
         joinButton.setOnClickListener {
