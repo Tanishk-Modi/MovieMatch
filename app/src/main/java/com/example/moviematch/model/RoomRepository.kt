@@ -3,8 +3,6 @@ package com.example.moviematch.model
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import com.example.moviematch.model.Models.Room
-import com.example.moviematch.model.Models.Member
 
 class RoomRepository {
 
@@ -46,7 +44,7 @@ class RoomRepository {
             }
     }
 
-    fun createRoom(room: Models.Room, onDone: (Boolean) -> Unit) {
+    fun createRoom(room: Room, onDone: (Boolean) -> Unit) {
         db.collection("rooms").document(room.code).set(room)
             .addOnCompleteListener { task ->
                 onDone(task.isSuccessful)
@@ -90,6 +88,10 @@ class RoomRepository {
         return db.collection("rooms").document(code).collection("members")
             .orderBy("joinedAt")
             .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    android.util.Log.e("Firestore", "Error listening to members", error)
+                    return@addSnapshotListener
+                }
                 if (snapshot != null) {
                     val members = snapshot.toObjects(Member::class.java)
                     onChange(members)

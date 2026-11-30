@@ -1,6 +1,7 @@
 package com.example.moviematch.controller
 
-import com.example.moviematch.model.Models
+import com.example.moviematch.model.Room
+import com.example.moviematch.model.Member
 import com.example.moviematch.model.RoomRepository
 import com.google.firebase.firestore.ListenerRegistration
 import kotlin.random.Random
@@ -15,8 +16,6 @@ class RoomController {
 
     // creates random 5 digit room code like HJFKR
     fun generateRoomCode() : String {
-
-        // no O because its too similar to zero
         val letters = "ABCDEFGHIJKLMNPQRSTUVWXYZ"
         var code = ""
         for (i in 1..5) {
@@ -39,7 +38,7 @@ class RoomController {
             if (exists) {
                 createRoom(maxMembers, onDone)
             } else {
-                val room = Models.Room(
+                val room = Room(
                     code = code,
                     hostId = userId,
                     createdAt = System.currentTimeMillis(),
@@ -47,8 +46,7 @@ class RoomController {
                 )
                 repo.createRoom(room) { roomSaved ->
                     if (roomSaved) {
-                        // the host is the first member
-                        val host = Models.Member(userId, "Player 1", System.currentTimeMillis())
+                        val host = Member(userId, "Player 1", System.currentTimeMillis())
                         repo.addMember(code, host) { memberSaved ->
                             if (memberSaved) {
                                 onDone(code)
@@ -73,9 +71,6 @@ class RoomController {
         } else if (userId == null) {
             onDone(false, "Not signed in")
         } else {
-
-            // lots of validation stuff here
-
             repo.getRoom(code) { room ->
                 if (room == null) {
                     onDone(false, "Room not found")
@@ -89,7 +84,7 @@ class RoomController {
                             onDone(false, "Room is full")
                         } else {
                             val name = "Player " + (count + 1)
-                            val member = Models.Member(userId, name, System.currentTimeMillis())
+                            val member = Member(userId, name, System.currentTimeMillis())
                             repo.addMember(code, member) { saved ->
                                 if (saved) {
                                     onDone(true, code)
@@ -104,8 +99,7 @@ class RoomController {
         }
     }
 
-    fun watchMembers(code: String, onChange: (List<Models.Member>) -> Unit): ListenerRegistration {
+    fun watchMembers(code: String, onChange: (List<Member>) -> Unit): ListenerRegistration {
         return repo.listenToMembers(code, onChange)
     }
-
 }
