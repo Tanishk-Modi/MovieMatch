@@ -20,6 +20,20 @@
         android:layout_marginTop="8dp"
         android:text="Connecting..." />
 
+    <TextView
+        android:id="@+id/sizeText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Room size: 2" />
+
+    <SeekBar
+        android:id="@+id/sizeSeekBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="4"
+        android:progress="0" />
+
     <Button
         android:id="@+id/createButton"
         android:layout_width="match_parent"

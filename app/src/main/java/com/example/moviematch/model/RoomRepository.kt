@@ -2,6 +2,9 @@ package com.example.moviematch.model
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.example.moviematch.model.Models.Room
+import com.example.moviematch.model.Models.Member
 
 class RoomRepository {
 
@@ -50,14 +53,49 @@ class RoomRepository {
             }
     }
 
+    fun getRoom(code: String, onResult: (Room?) -> Unit) {
+        db.collection("rooms").document(code).get()
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    // toObject gives null if the document doesn't exist
+                    val room = task.result.toObject(Room::class.java)
+                    onResult(room)
+                } else {
+                    onResult(null)
+                }
+            }
+    }
 
+    fun getMemberCount(code: String, onResult: (Int) -> Unit) {
+        db.collection("rooms").document(code).collection("members").get()
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    onResult(task.result.size())
+                } else {
+                    onResult(-1)
+                }
+            }
+    }
 
+    fun addMember(code: String, member: Member, onDone: (Boolean) -> Unit) {
+        db.collection("rooms").document(code)
+            .collection("members").document(member.userId).set(member)
+            .addOnCompleteListener { task ->
+                onDone(task.isSuccessful)
+            }
+    }
 
-
-
-
-
-
+    // calls onChange as well as every time the member list changes
+    fun listenToMembers(code: String, onChange: (List<Member>) -> Unit): ListenerRegistration {
+        return db.collection("rooms").document(code).collection("members")
+            .orderBy("joinedAt")
+            .addSnapshotListener { snapshot, error ->
+                if (snapshot != null) {
+                    val members = snapshot.toObjects(Member::class.java)
+                    onChange(members)
+                }
+            }
+    }
 
 
 

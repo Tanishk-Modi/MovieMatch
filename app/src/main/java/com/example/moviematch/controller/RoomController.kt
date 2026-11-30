@@ -2,6 +2,7 @@ package com.example.moviematch.controller
 
 import com.example.moviematch.model.Models
 import com.example.moviematch.model.RoomRepository
+import com.google.firebase.firestore.ListenerRegistration
 import kotlin.random.Random
 
 class RoomController {
@@ -25,8 +26,7 @@ class RoomController {
         return code
     }
 
-    // Calls onDone with the room code if it worked, or null if it failed
-    fun createRoom(onDone: (String?) -> Unit) {
+    fun createRoom(maxMembers: Int, onDone: (String?) -> Unit) {
         val userId = repo.getUserId()
         if (userId == null) {
             onDone(null)
@@ -37,13 +37,25 @@ class RoomController {
 
         repo.roomExists(code) { exists ->
             if (exists) {
-                // if code already taken
-                createRoom(onDone)
+                createRoom(maxMembers, onDone)
             } else {
-                val room = Models.Room(code, userId, System.currentTimeMillis())
-                repo.createRoom(room) { success ->
-                    if (success) {
-                        onDone(code)
+                val room = Models.Room(
+                    code = code,
+                    hostId = userId,
+                    createdAt = System.currentTimeMillis(),
+                    maxMembers = maxMembers
+                )
+                repo.createRoom(room) { roomSaved ->
+                    if (roomSaved) {
+                        // the host is the first member
+                        val host = Models.Member(userId, "Player 1", System.currentTimeMillis())
+                        repo.addMember(code, host) { memberSaved ->
+                            if (memberSaved) {
+                                onDone(code)
+                            } else {
+                                onDone(null)
+                            }
+                        }
                     } else {
                         onDone(null)
                     }
@@ -52,6 +64,48 @@ class RoomController {
         }
     }
 
+    fun joinRoom(inputCode: String, onDone: (Boolean, String) -> Unit) {
+        val code = inputCode.trim().uppercase()
+        val userId = repo.getUserId()
 
+        if (code.length != 5) {
+            onDone(false, "Room codes are 5 letters")
+        } else if (userId == null) {
+            onDone(false, "Not signed in")
+        } else {
+
+            // lots of validation stuff here
+
+            repo.getRoom(code) { room ->
+                if (room == null) {
+                    onDone(false, "Room not found")
+                } else if (room.started) {
+                    onDone(false, "That room already started")
+                } else {
+                    repo.getMemberCount(code) { count ->
+                        if (count == -1) {
+                            onDone(false, "Couldn't check the room. Try again.")
+                        } else if (count >= room.maxMembers) {
+                            onDone(false, "Room is full")
+                        } else {
+                            val name = "Player " + (count + 1)
+                            val member = Models.Member(userId, name, System.currentTimeMillis())
+                            repo.addMember(code, member) { saved ->
+                                if (saved) {
+                                    onDone(true, code)
+                                } else {
+                                    onDone(false, "Couldn't join. Try again.")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun watchMembers(code: String, onChange: (List<Models.Member>) -> Unit): ListenerRegistration {
+        return repo.listenToMembers(code, onChange)
+    }
 
 }

@@ -1,7 +1,10 @@
 package com.example.moviematch.view
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.EditText
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.moviematch.R
@@ -11,17 +14,38 @@ class HomeActivity : AppCompatActivity() {
 
     private val controller = RoomController()
 
+    private fun openRoom(code: String) {
+        val intent = Intent(this, RoomActivity::class.java)
+        // send room code data
+        intent.putExtra("ROOM_CODE", code)
+        startActivity(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
 
         val statusText = findViewById<TextView>(R.id.statusText)
         val createButton = findViewById<Button>(R.id.createButton)
         val joinButton = findViewById<Button>(R.id.joinButton)
+        val sizeText = findViewById<TextView>(R.id.sizeText)
+        val sizeSeekBar = findViewById<SeekBar>(R.id.sizeSeekBar)
+        val codeInput = findViewById<EditText>(R.id.codeInput)
 
         // not clickable until we sign in
         createButton.isEnabled = false
         joinButton.isEnabled = false
+
+        // listener runs whenever user drags slider
+        // 1st of two GUI components requirement (SeekBar)
+        sizeSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                sizeText.text = "Room size: " + (progress + 2)
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) { }
+            override fun onStopTrackingTouch(seekBar: SeekBar?) { }
+        })
 
         // if callback is successful, we are ready
         controller.start { success ->
@@ -35,10 +59,11 @@ class HomeActivity : AppCompatActivity() {
         }
 
         createButton.setOnClickListener {
+            val maxMembers = sizeSeekBar.progress + 2
             statusText.text = "Creating room..."
-            controller.createRoom { code ->
+            controller.createRoom(maxMembers) { code ->
                 if (code != null) {
-                    statusText.text = "Room created: " + code
+                    openRoom(code)
                 } else {
                     statusText.text = "Couldn't create room. Try again."
                 }
@@ -46,7 +71,14 @@ class HomeActivity : AppCompatActivity() {
         }
 
         joinButton.setOnClickListener {
-            //code
+            statusText.text = "Joining..."
+            controller.joinRoom(codeInput.text.toString()) { success, message ->
+                if (success) {
+                    openRoom(message)   // on success, message holds the room code
+                } else {
+                    statusText.text = message
+                }
+            }
         }
 
     }
