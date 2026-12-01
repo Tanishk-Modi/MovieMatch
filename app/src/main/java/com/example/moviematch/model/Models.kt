@@ -13,3 +13,13 @@ package com.example.moviematch.model
         val name: String = "",
         val joinedAt: Long = 0
     )
+
+    data class Movie(
+        val id: Int = 0,
+        val title: String = "",
+        val overview: String = "",
+        val posterPath: String? = null,
+        val genres: List<String> = emptyList(),
+        val releaseDate: String = "",
+        val voteAverage: Double = 0.0
+    )
