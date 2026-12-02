@@ -23,3 +23,10 @@ package com.example.moviematch.model
         val releaseDate: String = "",
         val voteAverage: Double = 0.0
     )
+
+
+    data class Vote(
+        val userId: String = "",
+        val movieId: Int = 0,
+        val liked: Boolean = false
+    )

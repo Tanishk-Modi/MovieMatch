@@ -113,5 +113,10 @@ class HomeActivity : AppCompatActivity() {
             }
         }
 
+        val settingsButton = findViewById<Button>(R.id.settingsButton)
+        settingsButton.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
     }
 }
