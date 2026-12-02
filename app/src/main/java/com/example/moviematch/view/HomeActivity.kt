@@ -10,6 +10,11 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.moviematch.R
 import com.example.moviematch.controller.RoomController
 
+//For API test//////////////////////////////////
+import com.example.moviematch.model.MovieAPI
+import android.util.Log
+////////////////////////////////////////////////
+
 class HomeActivity : AppCompatActivity() {
 
     private val controller = RoomController()
@@ -25,6 +30,33 @@ class HomeActivity : AppCompatActivity() {
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
+
+        //For API test//////////////////////////////////
+        // Filter Logcat using the tag MovieTest to see the results.
+//        var task = MovieAPI(1) { movies ->
+//
+//            if (movies != null){
+//
+//                Log.d("MovieTest", "Movies retrieved: " + movies.size)
+//
+//                for (movie in movies){
+//                    Log.d("MovieTest", "ID: " + movie.id)
+//                    Log.d("MovieTest", "Title: " + movie.title)
+//                    Log.d("MovieTest", "Overview: " + movie.overview)
+//                    Log.d("MovieTest", "Genres: " + movie.genres)
+//                    Log.d("MovieTest", "Poster: " + movie.posterPath)
+//                    Log.d("MovieTest", "Release Date: " + movie.releaseDate)
+//                    Log.d("MovieTest", "Rating: " + movie.voteAverage)
+//                }
+//            }
+//            else{
+//                Log.w("MovieTest", "Failed to retrieve movies")
+//            }
+//        }
+//
+//        task.start()
+        ////////////////////////////////////////////////
+
 
         val statusText = findViewById<TextView>(R.id.statusText)
         val createButton = findViewById<Button>(R.id.createButton)
