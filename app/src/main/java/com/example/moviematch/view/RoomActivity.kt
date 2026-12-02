@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.moviematch.R
 import com.example.moviematch.controller.RoomController
 import com.google.firebase.firestore.ListenerRegistration
+import androidx.activity.OnBackPressedCallback
 
 class RoomActivity : AppCompatActivity() {
 
@@ -109,6 +110,15 @@ class RoomActivity : AppCompatActivity() {
                 // started = true and opens Swipe, for the host and everyone else.
             }
         }
+
+        // Runs when the user presses Back (or swipes back) in the lobby
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                controller.leaveRoom(roomCode)
+                finish()
+            }
+        })
+
     }
 
     override fun onDestroy() {

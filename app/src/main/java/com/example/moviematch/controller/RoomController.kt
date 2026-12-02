@@ -99,6 +99,13 @@ class RoomController {
         }
     }
 
+    fun leaveRoom(code: String) {
+        val userId = repo.getUserId()
+        if (userId != null) {
+            repo.removeMember(code, userId)
+        }
+    }
+
     fun watchMembers(code: String, onChange: (List<Member>) -> Unit): ListenerRegistration {
         return repo.listenToMembers(code, onChange)
     }

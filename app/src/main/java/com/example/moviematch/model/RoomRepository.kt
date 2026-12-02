@@ -82,6 +82,11 @@ class RoomRepository {
             }
     }
 
+    fun removeMember(code: String, userId: String) {
+        db.collection("rooms").document(code)
+            .collection("members").document(userId).delete()
+    }
+
     fun listenToMembers(code: String, onChange: (List<Member>) -> Unit): ListenerRegistration {
         return db.collection("rooms").document(code).collection("members")
             .orderBy("joinedAt")
