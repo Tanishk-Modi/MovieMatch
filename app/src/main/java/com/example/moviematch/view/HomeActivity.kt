@@ -33,7 +33,7 @@ class HomeActivity : AppCompatActivity() {
 
         //For API test//////////////////////////////////
         // Filter Logcat using the tag MovieTest to see the results.
-//        var task = MovieAPI(this, 1) { movies ->
+//        var task = MovieAPI(1) { movies ->
 //
 //            if (movies != null){
 //

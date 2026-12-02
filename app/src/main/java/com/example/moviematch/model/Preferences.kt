@@ -13,7 +13,7 @@ class Preferences {
     }
 
     fun setUserName(name: String){
-        var editor: SharedPreferences.Editor = preferences.edit()
+        val editor: SharedPreferences.Editor = preferences.edit()
         editor.putString("UserName", name)
         editor.apply()
     }
@@ -22,7 +22,7 @@ class Preferences {
     }
 
     fun setShowRatings(enabled: Boolean){
-        var editor: SharedPreferences.Editor = preferences.edit()
+        val editor: SharedPreferences.Editor = preferences.edit()
         editor.putBoolean("showRatings", enabled)
         editor.apply()
     }
@@ -31,7 +31,7 @@ class Preferences {
     }
 
     fun setShowDescriptions(enabled: Boolean){
-        var editor: SharedPreferences.Editor = preferences.edit()
+        val editor: SharedPreferences.Editor = preferences.edit()
         editor.putBoolean("showDescriptions", enabled)
         editor.apply()
     }
@@ -40,7 +40,7 @@ class Preferences {
     }
 
     fun setShowReleaseDates(enabled: Boolean){
-        var editor: SharedPreferences.Editor = preferences.edit()
+        val editor: SharedPreferences.Editor = preferences.edit()
         editor.putBoolean("showReleaseDates", enabled)
         editor.apply()
     }

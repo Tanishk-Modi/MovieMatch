@@ -1,6 +1,5 @@
 package com.example.moviematch.model
 
-import android.app.Activity
 import android.util.Log
 import java.io.InputStream
 import java.net.URL
@@ -10,20 +9,17 @@ import org.json.JSONObject
 
 class MovieAPI : Thread {
     private val apiToken = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJjYjEyZjY4Y2NkMzkwZGQ4MGI3ZTZlN2Y5MWRhMjEzMCIsIm5iZiI6MTc5NjA3NzMxOS4zMjcwMDAxLCJzdWIiOiI2YjBkZjcwN2JhOThmM2VhMDY2MjY1NjkiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.PnVtu2Ml4DBW80-tsxOp3MOndrrdkyWDjWAiDbYKPuE"
-
     private val baseUrl = "https://api.themoviedb.org/3"
     private val imageBaseUrl = "https://image.tmdb.org/t/p/w500"
 
-    private var activity: Activity
-//    private var movieIds: ArrayList<Int>
+    // onDone is called from the background thread.
+    // if it changes the screen, the Activity must use runOnUiThread { }
     private var onDone: (ArrayList<Movie>?) -> Unit
 
     private var page: Int
 
 
-    constructor(activity: Activity, page: Int, onDone: (ArrayList<Movie>?) -> Unit){
-        this.activity = activity
-//        this.movieIds = movieIds
+    constructor(page: Int, onDone: (ArrayList<Movie>?) -> Unit){
         this.onDone = onDone
         this.page = page
     }
@@ -31,11 +27,8 @@ class MovieAPI : Thread {
     override fun run() {
         super.run()
 
-//        var movies: ArrayList<Movie> = ArrayList<Movie>()
-
         var result: String = ""
         var movies: ArrayList<Movie>? = null
-
 
         try {
 
@@ -72,10 +65,7 @@ class MovieAPI : Thread {
             Log.w("MovieApi", "exception: " + e.message)
         }
 
-        activity.runOnUiThread {
-            onDone(movies)
-        }
-
+        onDone(movies)
     }
 
     private fun parseMovies(result: String): ArrayList<Movie>{
@@ -130,6 +120,7 @@ class MovieAPI : Thread {
 
         return imageBaseUrl + posterPath
     }
+
     fun getGenreName(genreId : Int): String {
         when (genreId) {
             28 -> return "Action"
