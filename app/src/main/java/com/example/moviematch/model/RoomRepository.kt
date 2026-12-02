@@ -55,7 +55,6 @@ class RoomRepository {
         db.collection("rooms").document(code).get()
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    // toObject gives null if the document doesn't exist
                     val room = task.result.toObject(Room::class.java)
                     onResult(room)
                 } else {
@@ -83,7 +82,6 @@ class RoomRepository {
             }
     }
 
-    // calls onChange as well as every time the member list changes
     fun listenToMembers(code: String, onChange: (List<Member>) -> Unit): ListenerRegistration {
         return db.collection("rooms").document(code).collection("members")
             .orderBy("joinedAt")
@@ -96,6 +94,26 @@ class RoomRepository {
                     val members = snapshot.toObjects(Member::class.java)
                     onChange(members)
                 }
+            }
+    }
+
+
+    // For swiping functionality
+
+    fun listenToRoom(code: String, onChange: (Room?) -> Unit): ListenerRegistration {
+        return db.collection("rooms").document(code)
+            .addSnapshotListener { snapshot, error ->
+                if (snapshot != null) {
+                    val room = snapshot.toObject(Room::class.java)
+                    onChange(room)
+                }
+            }
+    }
+
+    fun startRoom(code: String, onDone: (Boolean) -> Unit) {
+        db.collection("rooms").document(code).update("started", true)
+            .addOnCompleteListener { task ->
+                onDone(task.isSuccessful)
             }
     }
 

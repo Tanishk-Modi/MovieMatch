@@ -102,4 +102,17 @@ class RoomController {
     fun watchMembers(code: String, onChange: (List<Member>) -> Unit): ListenerRegistration {
         return repo.listenToMembers(code, onChange)
     }
+
+    fun getUserId(): String? {
+        return repo.getUserId()
+    }
+
+    fun watchRoom(code: String, onChange: (Room?) -> Unit): ListenerRegistration {
+        return repo.listenToRoom(code, onChange)
+    }
+
+    fun startRoom(code: String, onDone: (Boolean) -> Unit) {
+        repo.startRoom(code, onDone)
+    }
+
 }
