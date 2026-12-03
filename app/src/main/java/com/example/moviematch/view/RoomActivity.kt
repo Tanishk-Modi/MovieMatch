@@ -111,6 +111,12 @@ class RoomActivity : AppCompatActivity() {
             }
         }
 
+        val leaveButton = findViewById<Button>(R.id.leaveButton)
+        leaveButton.setOnClickListener {
+            controller.leaveRoom(roomCode)
+            finish()
+        }
+
         // Runs when the user presses Back (or swipes back) in the lobby
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

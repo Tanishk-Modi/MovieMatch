@@ -90,10 +90,13 @@ class HomeActivity : AppCompatActivity() {
             }
         }
 
+        val preferences = com.example.moviematch.model.Preferences(this)
+
         createButton.setOnClickListener {
             val maxMembers = sizeSeekBar.progress + 2
+            val userName = preferences.getUserName()
             statusText.text = "Creating room..."
-            controller.createRoom(maxMembers) { code ->
+            controller.createRoom(maxMembers, userName) { code ->
                 if (code != null) {
                     openRoom(code)
                 } else {
@@ -104,7 +107,8 @@ class HomeActivity : AppCompatActivity() {
 
         joinButton.setOnClickListener {
             statusText.text = "Joining..."
-            controller.joinRoom(codeInput.text.toString()) { success, message ->
+            val userName = preferences.getUserName()
+            controller.joinRoom(codeInput.text.toString(), userName) { success, message ->
                 if (success) {
                     openRoom(message)   // on success, message holds the room code
                 } else {

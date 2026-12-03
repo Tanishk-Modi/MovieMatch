@@ -25,7 +25,7 @@ class RoomController {
         return code
     }
 
-    fun createRoom(maxMembers: Int, onDone: (String?) -> Unit) {
+    fun createRoom(maxMembers: Int, userName: String = "Player 1", onDone: (String?) -> Unit) {
         val userId = repo.getUserId()
         if (userId == null) {
             onDone(null)
@@ -36,7 +36,7 @@ class RoomController {
 
         repo.roomExists(code) { exists ->
             if (exists) {
-                createRoom(maxMembers, onDone)
+                createRoom(maxMembers, userName, onDone)
             } else {
                 val room = Room(
                     code = code,
@@ -46,7 +46,8 @@ class RoomController {
                 )
                 repo.createRoom(room) { roomSaved ->
                     if (roomSaved) {
-                        val host = Member(userId, "Player 1", System.currentTimeMillis())
+                        val hostName = if (userName.isBlank()) "Player 1" else userName
+                        val host = Member(userId, hostName, System.currentTimeMillis())
                         repo.addMember(code, host) { memberSaved ->
                             if (memberSaved) {
                                 onDone(code)
@@ -62,7 +63,7 @@ class RoomController {
         }
     }
 
-    fun joinRoom(inputCode: String, onDone: (Boolean, String) -> Unit) {
+    fun joinRoom(inputCode: String, userName: String = "", onDone: (Boolean, String) -> Unit) {
         val code = inputCode.trim().uppercase()
         val userId = repo.getUserId()
 
@@ -83,8 +84,9 @@ class RoomController {
                         } else if (count >= room.maxMembers) {
                             onDone(false, "Room is full")
                         } else {
-                            val name = "Player " + (count + 1)
-                            val member = Member(userId, name, System.currentTimeMillis())
+                            val defaultName = "Player " + (count + 1)
+                            val finalName = if (userName.isBlank()) defaultName else userName
+                            val member = Member(userId, finalName, System.currentTimeMillis())
                             repo.addMember(code, member) { saved ->
                                 if (saved) {
                                     onDone(true, code)
