@@ -112,6 +112,19 @@ class RoomActivity : AppCompatActivity() {
             }
         }
 
+        val shareButton = findViewById<Button>(R.id.shareButton)
+        shareButton.setOnClickListener {
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "Join my MovieMatch room!")
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    "Join my MovieMatch room to pick a movie together! Room code: $roomCode"
+                )
+            }
+            startActivity(Intent.createChooser(shareIntent, "Share room code via"))
+        }
+
         val leaveButton = findViewById<Button>(R.id.leaveButton)
         leaveButton.setOnClickListener {
             controller.leaveRoom(roomCode)
