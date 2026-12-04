@@ -14,6 +14,7 @@ import com.example.moviematch.controller.RoomController
 import com.google.firebase.firestore.ListenerRegistration
 import androidx.activity.OnBackPressedCallback
 
+// Lobby screen where players wait for host to start and can see all members
 class RoomActivity : AppCompatActivity() {
 
     private val controller = RoomController()
@@ -28,7 +29,7 @@ class RoomActivity : AppCompatActivity() {
     private lateinit var startButton: Button
     private lateinit var waitingText: TextView
 
-    // Decides what the bottom of the screen shows.
+    // decides what the bottom of the screen shows depending on host or not
     private fun updateButtons() {
         if (isHost) {
             startButton.visibility = View.VISIBLE
@@ -40,6 +41,7 @@ class RoomActivity : AppCompatActivity() {
         }
     }
 
+    // switch screen from lobby to SwipeActivity
     private fun openSwipe() {
         if (swipeOpened) {
             return
@@ -71,11 +73,12 @@ class RoomActivity : AppCompatActivity() {
 
         roomCodeText.text = "Room code: " + roomCode
 
+        // add member list names to ListView
         val names = ArrayList<String>()
         val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, names)
         memberList.adapter = adapter
 
-        // Watch the members (same as before, plus we remember the count)
+        // continuously update members as they join or leave
         memberListener = controller.watchMembers(roomCode) { members ->
             names.clear()
             for (member in members) {
@@ -87,7 +90,7 @@ class RoomActivity : AppCompatActivity() {
             updateButtons()
         }
 
-        // watch the room, who the host is, and whether it has started
+        // keeps watching the room, who the host is, and whether it has started
         roomListener = controller.watchRoom(roomCode) { room ->
             if (room != null) {
                 isHost = (room.hostId == controller.getUserId())
@@ -106,8 +109,6 @@ class RoomActivity : AppCompatActivity() {
                     Toast.makeText(this, "Couldn't start. Try again.", Toast.LENGTH_SHORT).show()
                     startButton.isEnabled = true
                 }
-                // On success we do nothing here. The room listener above sees
-                // started = true and opens Swipe, for the host and everyone else.
             }
         }
 
@@ -116,8 +117,6 @@ class RoomActivity : AppCompatActivity() {
             controller.leaveRoom(roomCode)
             finish()
         }
-
-        // Runs when the user presses Back (or swipes back) in the lobby
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 controller.leaveRoom(roomCode)
