@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.moviematch.R
 import com.example.moviematch.controller.RoomController
+import com.google.android.gms.ads.MobileAds
 
 //For API test//////////////////////////////////
 import com.example.moviematch.model.MovieAPI
@@ -30,6 +31,9 @@ class HomeActivity : AppCompatActivity() {
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
+
+        // start up the ads SDK early so the lobby banner is ready to load
+        MobileAds.initialize(this) { }
 
         //For API test//////////////////////////////////
         // Filter Logcat using the tag MovieTest to see the results.

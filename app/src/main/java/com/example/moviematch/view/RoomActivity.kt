@@ -11,6 +11,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.moviematch.R
 import com.example.moviematch.controller.RoomController
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdView
 import com.google.firebase.firestore.ListenerRegistration
 import androidx.activity.OnBackPressedCallback
 
@@ -20,6 +22,7 @@ class RoomActivity : AppCompatActivity() {
     private val controller = RoomController()
     private var memberListener: ListenerRegistration? = null
     private var roomListener: ListenerRegistration? = null
+    private var adView: AdView? = null
 
     private var roomCode = ""
     private var isHost = false
@@ -72,6 +75,11 @@ class RoomActivity : AppCompatActivity() {
         waitingText = findViewById(R.id.waitingText)
 
         roomCodeText.text = "Room code: " + roomCode
+
+        // banner ad at the bottom of the lobby
+        adView = findViewById(R.id.adView)
+        val adRequest = AdRequest.Builder().build()
+        adView?.loadAd(adRequest)
 
         // add member list names to ListView
         val names = ArrayList<String>()
@@ -139,7 +147,18 @@ class RoomActivity : AppCompatActivity() {
 
     }
 
+    override fun onPause() {
+        adView?.pause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        adView?.resume()
+    }
+
     override fun onDestroy() {
+        adView?.destroy()
         super.onDestroy()
         memberListener?.remove()
         roomListener?.remove()
