@@ -49,4 +49,7 @@ dependencies {
 
     // XML-based UI components
     implementation("androidx.recyclerview:recyclerview:1.4.0")
+
+    // Google AdMob for the banner ad in the lobby
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
 }
