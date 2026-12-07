@@ -19,6 +19,8 @@ import android.util.Log
 class HomeActivity : AppCompatActivity() {
 
     private val controller = RoomController()
+    private lateinit var statusText: TextView
+    private var ready = false
 
     private fun openRoom(code: String) {
         val intent = Intent(this, RoomActivity::class.java)
@@ -62,7 +64,7 @@ class HomeActivity : AppCompatActivity() {
         ////////////////////////////////////////////////
 
 
-        val statusText = findViewById<TextView>(R.id.statusText)
+        statusText = findViewById(R.id.statusText)
         val createButton = findViewById<Button>(R.id.createButton)
         val joinButton = findViewById<Button>(R.id.joinButton)
         val sizeText = findViewById<TextView>(R.id.sizeText)
@@ -86,6 +88,7 @@ class HomeActivity : AppCompatActivity() {
         // if callback is successful, we are ready
         controller.start { success ->
             if (success) {
+                ready = true
                 statusText.text = "Ready!"
                 createButton.isEnabled = true
                 joinButton.isEnabled = true
@@ -126,5 +129,13 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
+    }
+
+    // coming back from a room: clear the old "Creating room..." / "Joining..." text
+    override fun onResume() {
+        super.onResume()
+        if (ready) {
+            statusText.text = "Ready!"
+        }
     }
 }
