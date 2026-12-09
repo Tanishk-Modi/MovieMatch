@@ -48,6 +48,7 @@
         android:text="Loading movies..."
         android:textSize="20sp" />
 
+    <!-- also new gui component -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/movieCard"
         android:layout_width="match_parent"

@@ -12,9 +12,9 @@ class RoomController {
 
     private val repo : RoomRepository = RoomRepository()
 
-    fun start(onReady: (Boolean) -> Unit) {
+    fun start(onSignIn: (Boolean) -> Unit) {
         // as soon as app starts
-        repo.signInAnonymously(onReady)
+        repo.signInAnonymously(onSignIn) // pass callback
     }
 
     // creates random 5 digit room code like HJFKR
@@ -29,23 +29,26 @@ class RoomController {
         return code
     }
 
-    fun createRoom(maxMembers: Int, userName: String = "Player 1", onDone: (String?) -> Unit) {
+    fun createRoom(maxMembers: Int, userName: String = "Player 1", onRoomCreated: (roomCode: String?) -> Unit) {
+
+        // first check if user is signed in
         val userId = repo.getUserId()
         if (userId == null) {
-            onDone(null)
+            onRoomCreated(null)
             return
         }
 
-        val code = generateRoomCode()
+        val roomCode = generateRoomCode()
 
-        // someone else already has same code
-        repo.roomExists(code) { exists ->
+        // check for duplicate rooms
+        repo.roomExists(roomCode) { exists ->
             if (exists) {
-                // try again
-                createRoom(maxMembers, userName, onDone)
+                // try again with new code
+                createRoom(maxMembers, userName, onRoomCreated)
             } else {
+                // build room obj
                 val room = Room(
-                    code = code,
+                    code = roomCode,
                     hostId = userId,
                     createdAt = System.currentTimeMillis(),
                     maxMembers = maxMembers
@@ -62,50 +65,56 @@ class RoomController {
                             hostName = userName
                         }
 
+                        // create member obj for host
                         val host = Member(userId, hostName, System.currentTimeMillis())
 
-                        repo.addMember(code, host) { memberSaved ->
+                        // add host to room
+                        repo.addMember(roomCode, host) { memberSaved ->
                             if (memberSaved) {
-                                onDone(code)
+                                onRoomCreated(roomCode)
                             } else {
-                                onDone(null)
+                                onRoomCreated(null)
                             }
                         }
+                    // room saving failed for some reason
                     } else {
-                        onDone(null)
+                        onRoomCreated(null)
                     }
                 }
             }
         }
     }
 
-    fun joinRoom(inputCode: String, userName: String = "", onDone: (Boolean, String) -> Unit) {
-        val code = inputCode.trim().uppercase()
+    fun joinRoom(inputCode: String, userName: String = "", onJoinResult: (Boolean, String) -> Unit) {
+
+        val roomCode = inputCode.trim().uppercase()
         val userId = repo.getUserId()
 
         // lots of validation checks...
-        if (code.length != 5) {
-            onDone(false, "Room codes are 5 letters")
+        if (roomCode.length != 5) {
+            onJoinResult(false, "Room codes are 5 letters")
         } else if (userId == null) {
-            onDone(false, "Not signed in")
+            onJoinResult(false, "Not signed in")
         } else {
-            // we are able to get room code
-            repo.getRoom(code) { room ->
-                if (room == null) {
-                    onDone(false, "Room not found")
-                } else if (room.started) {
-                    onDone(false, "That room already started")
-                } else {
-                    // room size validation
-                    repo.getMemberCount(code) { count ->
-                        if (count == -1) {
-                            onDone(false, "Couldn't check the room. Try again.")
-                        } else if (count >= room.maxMembers) {
-                            onDone(false, "Room is full")
 
-                        // everything works, create member
+            // code is fine, but check if room exists or has alr started
+            repo.getRoom(roomCode) { room ->
+                if (room == null) {
+                    onJoinResult(false, "Room not found")
+                } else if (room.started) {
+                    onJoinResult(false, "That room already started")
+                } else {
+
+                    // room is valid but now check capacity
+                    repo.getMemberCount(roomCode) { memberCount ->
+                        if (memberCount == -1) {
+                            onJoinResult(false, "Couldn't check the room. Try again.")
+                        } else if (memberCount >= room.maxMembers) {
+                            onJoinResult(false, "Room is full")
                         } else {
-                            val defaultName = "Player " + (count + 1)
+
+                            // everything works, create member
+                            val defaultName = "Player " + (memberCount + 1)
 
                             val finalName : String
                             if (userName.isBlank()) {
@@ -114,12 +123,13 @@ class RoomController {
                                 finalName = userName
                             }
 
+                            // create obj and add to firebase
                             val member = Member(userId, finalName, System.currentTimeMillis())
-                            repo.addMember(code, member) { saved ->
+                            repo.addMember(roomCode, member) { saved ->
                                 if (saved) {
-                                    onDone(true, code)
+                                    onJoinResult(true, roomCode)
                                 } else {
-                                    onDone(false, "Couldn't join. Try again.")
+                                    onJoinResult(false, "Couldn't join. Try again.")
                                 }
                             }
                         }
@@ -142,17 +152,17 @@ class RoomController {
         return repo.listenToMembers(code, onChange)
     }
 
-    fun getUserId(): String? {
-        return repo.getUserId()
-    }
-
     // listener for things like host clicking start
     fun watchRoom(code: String, onChange: (Room?) -> Unit): ListenerRegistration {
         return repo.listenToRoom(code, onChange)
     }
 
-    fun startRoom(code: String, onDone: (Boolean) -> Unit) {
-        repo.startRoom(code, onDone)
+    fun getUserId(): String? {
+        return repo.getUserId()
+    }
+
+    fun startRoom(roomCode: String, onRoomStarted: (Boolean) -> Unit) {
+        repo.startRoom(roomCode, onRoomStarted)
     }
 
 }
