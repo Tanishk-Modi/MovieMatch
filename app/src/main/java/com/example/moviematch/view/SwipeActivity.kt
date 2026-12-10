@@ -15,6 +15,8 @@ import com.example.moviematch.model.Preferences
 
 class SwipeActivity : AppCompatActivity() {
 
+    private var page: Int = 1
+
     private val controller : VoteController = VoteController( )
 
     private var code : String = ""
@@ -58,7 +60,7 @@ class SwipeActivity : AppCompatActivity() {
         dislikeButton.setOnClickListener { vote( false ) }
 
         showMessage( "Loading movies..." )
-        controller.loadMovies { list ->
+        controller.loadMovies(page) { list ->
             runOnUiThread {
                 if( !isDestroyed )
                     onMoviesLoaded( list )
@@ -102,8 +104,27 @@ class SwipeActivity : AppCompatActivity() {
     // show the current movie, or the waiting message when we run out
     fun updateView( ) {
         if( index >= movies.size ) {
-            showMessage( "You voted on every movie.\nWaiting for others..." )
+//            showMessage( "You voted on every movie.\nWaiting for others..." )
+//            return
+            page++
+            showMessage("Loading more movies...")
+
+            // If a user finishes the first page of 20 movies, give them the next page of 20
+            controller.loadMovies(page){ list ->
+                runOnUiThread{
+                    if (!isDestroyed && !matchOpened){
+                        if (list != null && list.isNotEmpty()){
+                            movies.addAll(list)
+                            updateView()
+                        }
+                        else{
+                            showMessage("Couldn't load more movies.")
+                        }
+                    }
+                }
+            }
             return
+
         }
 
         movieCard.visibility = View.VISIBLE

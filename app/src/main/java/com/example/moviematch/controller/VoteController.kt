@@ -23,8 +23,8 @@ class VoteController {
     private var matched : Boolean = false //  only one match
 
     // everyone in a room asks for page 1, so we all get the same movies in the same order
-    fun loadMovies( onDone : ( ArrayList<Movie>? ) -> Unit ) {
-        var task : MovieAPI = MovieAPI( 1, onDone )
+    fun loadMovies(page: Int, onDone : ( ArrayList<Movie>? ) -> Unit ) {
+        var task : MovieAPI = MovieAPI( page, onDone )
         api = task
         task.start( )
     }
