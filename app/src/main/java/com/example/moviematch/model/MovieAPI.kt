@@ -8,22 +8,26 @@ import java.util.Scanner
 import org.json.JSONObject
 
 class MovieAPI : Thread {
+
+    //Hardcoded token
     private val apiToken = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJjYjEyZjY4Y2NkMzkwZGQ4MGI3ZTZlN2Y5MWRhMjEzMCIsIm5iZiI6MTc5NjA3NzMxOS4zMjcwMDAxLCJzdWIiOiI2YjBkZjcwN2JhOThmM2VhMDY2MjY1NjkiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.PnVtu2Ml4DBW80-tsxOp3MOndrrdkyWDjWAiDbYKPuE"
     private val baseUrl = "https://api.themoviedb.org/3"
     private val imageBaseUrl = "https://image.tmdb.org/t/p/w500"
 
     // onDone is called from the background thread.
     // if it changes the screen, the Activity must use runOnUiThread { }
-    private var onDone: (ArrayList<Movie>?) -> Unit
+    private var onDone: (ArrayList<Movie>?) -> Unit //Whatever caller wants done after movies retrieved from API
 
-    private var page: Int
+    private var page: Int //App fetches a page of 20 movies from the API
 
-
+    //Sets page number and onDone function
     constructor(page: Int, onDone: (ArrayList<Movie>?) -> Unit){
         this.onDone = onDone
         this.page = page
     }
 
+    //Fetches a page of movies from TMDB API on a background thread
+    //Parses the result, and calls onDone with the result
     override fun run() {
         super.run()
 
@@ -32,6 +36,7 @@ class MovieAPI : Thread {
 
         try {
 
+            //URL to the specific page number we chose
             var url: URL = URL(
                 "$baseUrl/discover/movie?sort_by=popularity.desc&page=$page&include_adult=false"
             )
@@ -68,6 +73,7 @@ class MovieAPI : Thread {
         onDone(movies)
     }
 
+    //Converts JSON response into an ArrayList of MovieObjects we can use
     private fun parseMovies(result: String): ArrayList<Movie>{
         var json: JSONObject = JSONObject(result)
 
@@ -84,6 +90,7 @@ class MovieAPI : Thread {
         return movies
     }
 
+    //Extracts info from a JSON object to create a Movie object
     private fun parseMovie(json: JSONObject): Movie{
 
         var genres: ArrayList<String> = ArrayList<String>()
@@ -113,6 +120,7 @@ class MovieAPI : Thread {
         return movie
     }
 
+    //Combines image base URL and poster path to get the URL for the movie's poster
     fun getPosterUrl(posterPath: String?): String? {
         if (posterPath == null){
             return null
@@ -121,6 +129,8 @@ class MovieAPI : Thread {
         return imageBaseUrl + posterPath
     }
 
+
+    // Function to take in a TMDB integer ID and return actual name of genre
     fun getGenreName(genreId : Int): String {
         when (genreId) {
             28 -> return "Action"
