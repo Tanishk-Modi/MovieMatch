@@ -99,6 +99,7 @@ class HomeActivity : AppCompatActivity() {
 
         val preferences = com.example.moviematch.model.Preferences(this)
 
+        // click listeners for the buttons we have
         createButton.setOnClickListener {
             val maxMembers = sizeSeekBar.progress + 2
             val userName = preferences.getUserName()
@@ -131,7 +132,7 @@ class HomeActivity : AppCompatActivity() {
 
     }
 
-    // coming back from a room: clear the old "Creating room..." / "Joining..." text
+    // coming back from a room: clear the old text
     override fun onResume() {
         super.onResume()
         if (ready) {

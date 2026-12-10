@@ -61,6 +61,7 @@ class RoomActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_room)
 
+        // make sure room code exists
         val code = intent.getStringExtra("ROOM_CODE")
         if (code == null) {
             finish()
@@ -120,6 +121,7 @@ class RoomActivity : AppCompatActivity() {
             }
         }
 
+        // open android share so people can text the code
         val shareButton = findViewById<Button>(R.id.shareButton)
         shareButton.setOnClickListener {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -138,6 +140,7 @@ class RoomActivity : AppCompatActivity() {
             controller.leaveRoom(roomCode)
             finish()
         }
+        // make sure pressing the phone's back button also removes us from the room
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 controller.leaveRoom(roomCode)
@@ -157,6 +160,7 @@ class RoomActivity : AppCompatActivity() {
         adView?.resume()
     }
 
+    // clean up ad and firebase listeners
     override fun onDestroy() {
         adView?.destroy()
         super.onDestroy()
