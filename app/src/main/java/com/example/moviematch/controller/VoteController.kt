@@ -8,6 +8,8 @@ import com.example.moviematch.model.Vote
 import com.example.moviematch.model.VoteRepository
 import com.google.firebase.firestore.ListenerRegistration
 
+// main logic class for swiping screens and matching
+
 class VoteController {
 
     private val roomRepo : RoomRepository = RoomRepository( )
@@ -18,9 +20,9 @@ class VoteController {
     private var votes : List<Vote> = ArrayList<Vote>( )
     private var memberListener : ListenerRegistration? = null
     private var voteListener : ListenerRegistration? = null
-    private var matched : Boolean = false
+    private var matched : Boolean = false //  only one match
 
-    // everyone in a room asks for page 1, so they all get the same list in the same order
+    // everyone in a room asks for page 1, so we all get the same movies in the same order
     fun loadMovies( onDone : ( ArrayList<Movie>? ) -> Unit ) {
         var task : MovieAPI = MovieAPI( 1, onDone )
         api = task
@@ -28,12 +30,19 @@ class VoteController {
     }
 
     fun getPosterUrl( movie : Movie ) : String? {
-        return api?.getPosterUrl( movie.posterPath )
+        if (api != null) {
+            return api!!.getPosterUrl(movie.posterPath)
+        }
+        return null
     }
 
-    fun vote( code : String, movie : Movie, liked : Boolean ) {
-        var userId : String = roomRepo.getUserId( ) ?: return
-        voteRepo.addVote( code, Vote( userId, movie.id, liked ) )
+    // save user like or dislike to firebase
+    fun vote(code: String, movie: Movie, liked: Boolean) {
+        val userId = roomRepo.getUserId()
+        if (userId == null) {
+            return
+        }
+        voteRepo.addVote(code, Vote(userId, movie.id, liked))
     }
 
     // watches the room's members and votes, and calls onMatch once
@@ -50,11 +59,16 @@ class VoteController {
     }
 
     fun stopWatching( ) {
-        memberListener?.remove( )
-        voteListener?.remove( )
+        if (memberListener != null) {
+            memberListener?.remove()
+        }
+        if (voteListener != null) {
+            voteListener?.remove()
+        }
     }
 
     private fun checkMatch( movies : ArrayList<Movie>, onMatch : ( Movie ) -> Unit ) {
+        // don't match twice
         if( matched || members.size < 2 )
             return
 
@@ -65,6 +79,7 @@ class VoteController {
         }
     }
 
+    // returns the first movie that every current member liked or null if none yet
     private fun findMatch( movies : ArrayList<Movie> ) : Movie? {
         var memberIds : HashSet<String> = HashSet<String>( )
         for( member in members )
@@ -73,9 +88,11 @@ class VoteController {
         for( movie in movies ) {
             var likedBy : HashSet<String> = HashSet<String>( )
             for( vote in votes ) {
+                // only count likes from people still in the room
                 if( vote.movieId == movie.id && vote.liked && memberIds.contains( vote.userId ) )
                     likedBy.add( vote.userId )
             }
+            // matched when every member liked this movie
             if( likedBy.size >= memberIds.size )
                 return movie
         }
