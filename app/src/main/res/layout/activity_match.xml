@@ -11,6 +11,7 @@
         android:gravity="center"
         android:padding="24dp">
 
+        <!-- Match Text -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -18,12 +19,14 @@
             android:textSize="36sp"
             android:textStyle="bold" />
 
+        <!-- Flavor Text -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Everyone liked this movie" />
 
+        <!-- Poster -->
         <ImageView
             android:id="@+id/poster"
             android:layout_width="200dp"
@@ -33,6 +36,7 @@
             android:scaleType="centerCrop"
             android:src="@drawable/poster_placeholder" />
 
+        <!-- Movie Title -->
         <TextView
             android:id="@+id/movieTitle"
             android:layout_width="match_parent"
@@ -42,6 +46,7 @@
             android:textSize="24sp"
             android:textStyle="bold" />
 
+        <!-- Movie Genres -->
         <TextView
             android:id="@+id/movieGenres"
             android:layout_width="match_parent"
@@ -50,6 +55,7 @@
             android:gravity="center"
             android:textStyle="italic" />
 
+        <!-- Movie Description -->
         <TextView
             android:id="@+id/movieDescription"
             android:layout_width="match_parent"
@@ -57,6 +63,7 @@
             android:layout_marginTop="12dp"
             android:textSize="16sp" />
 
+        <!-- Home Button -->
         <Button
             android:id="@+id/homeButton"
             android:layout_width="match_parent"

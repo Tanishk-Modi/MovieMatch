@@ -6,6 +6,7 @@
     android:gravity="center"
     android:padding="24dp">
 
+    <!-- Title -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -13,6 +14,7 @@
         android:textSize="36sp"
         android:textStyle="bold" />
 
+    <!-- Status -->
     <TextView
         android:id="@+id/statusText"
         android:layout_width="wrap_content"
@@ -20,6 +22,7 @@
         android:layout_marginTop="8dp"
         android:text="Connecting..." />
 
+    <!-- Room size -->
     <TextView
         android:id="@+id/sizeText"
         android:layout_width="wrap_content"
@@ -27,6 +30,7 @@
         android:layout_marginTop="24dp"
         android:text="Room size: 2" />
 
+    <!-- Room size slider -->
     <SeekBar
         android:id="@+id/sizeSeekBar"
         android:layout_width="match_parent"
@@ -34,6 +38,7 @@
         android:max="4"
         android:progress="0" />
 
+    <!-- Buttons -->
     <Button
         android:id="@+id/createButton"
         android:layout_width="match_parent"
@@ -41,6 +46,7 @@
         android:layout_marginTop="32dp"
         android:text="Create Room" />
 
+    <!-- Room code input -->
     <EditText
         android:id="@+id/codeInput"
         android:layout_width="match_parent"
@@ -50,6 +56,7 @@
         android:inputType="textCapCharacters"
         android:maxLength="5" />
 
+    <!-- Join button -->
     <Button
         android:id="@+id/joinButton"
         android:layout_width="match_parent"
@@ -57,6 +64,7 @@
         android:layout_marginTop="25dp"
         android:text="Join Room" />
 
+    <!-- Settings button -->
     <Button
         android:id="@+id/settingsButton"
         style="@style/Widget.Material3.Button.TextButton"

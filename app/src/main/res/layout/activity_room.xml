@@ -7,6 +7,7 @@
     android:orientation="vertical"
     android:padding="24dp">
 
+    <!-- Room code -->
     <TextView
         android:id="@+id/roomCodeText"
         android:layout_width="wrap_content"
@@ -15,6 +16,7 @@
         android:textSize="28sp"
         android:textStyle="bold" />
 
+    <!-- Member count -->
     <TextView
         android:id="@+id/memberCountText"
         android:layout_width="wrap_content"
@@ -23,6 +25,7 @@
         android:textColor="@color/black"
         android:text="Members: 0" />
 
+    <!-- Member list -->
     <ListView
         android:id="@+id/memberList"
         android:layout_width="match_parent"
@@ -30,6 +33,7 @@
         android:layout_weight="1"
         android:layout_marginTop="16dp" />
 
+    <!-- Status -->
     <TextView
         android:id="@+id/waitingText"
         android:layout_width="wrap_content"
@@ -37,6 +41,7 @@
         android:layout_marginTop="8dp"
         android:text="Waiting for the host to start..." />
 
+    <!-- Share button -->
     <Button
         android:id="@+id/shareButton"
         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -45,18 +50,21 @@
         android:layout_marginTop="8dp"
         android:text="Share Room Code" />
 
+    <!-- Start button -->
     <Button
         android:id="@+id/startButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Start" />
 
+    <!-- Leave button -->
     <Button
         android:id="@+id/leaveButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Leave Room" />
 
+    <!-- Banner Ad -->
     <com.google.android.gms.ads.AdView
         android:id="@+id/adView"
         android:layout_width="wrap_content"

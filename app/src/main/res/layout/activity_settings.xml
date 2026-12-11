@@ -9,6 +9,7 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- Title -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -16,6 +17,7 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
+        <!-- Name input -->
         <EditText
             android:id="@+id/nameInput"
             android:layout_width="match_parent"
@@ -25,6 +27,7 @@
             android:inputType="textPersonName|textCapWords"
             android:maxLength="20" />
 
+        <!-- Show on movie cards -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -33,6 +36,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- Show poster -->
         <CheckBox
             android:id="@+id/showGenres"
             android:layout_width="match_parent"
@@ -40,6 +44,7 @@
             android:text="Genres"
             android:textSize="16sp" />
 
+        <!-- Show description -->
         <CheckBox
             android:id="@+id/showDescriptions"
             android:layout_width="match_parent"
@@ -47,6 +52,7 @@
             android:text="Descriptions"
             android:textSize="16sp" />
 
+        <!-- Show release dates -->
         <CheckBox
             android:id="@+id/showReleaseDates"
             android:layout_width="match_parent"
@@ -54,6 +60,7 @@
             android:text="Release dates"
             android:textSize="16sp" />
 
+        <!-- Show ratings -->
         <CheckBox
             android:id="@+id/showRatings"
             android:layout_width="match_parent"
@@ -61,6 +68,7 @@
             android:text="Ratings"
             android:textSize="16sp" />
 
+        <!-- Save button -->
         <Button
             android:id="@+id/saveButton"
             android:layout_width="match_parent"
@@ -68,6 +76,7 @@
             android:layout_marginTop="24dp"
             android:text="Save" />
 
+        <!-- Back button -->
         <Button
             android:id="@+id/backButton"
             style="@style/Widget.Material3.Button.TextButton"
