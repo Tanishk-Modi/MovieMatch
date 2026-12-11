@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.moviematch.R
 import com.example.moviematch.model.Preferences
 
+// lets the user change their display name and toggle what shows on movie cards
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var preferences : Preferences
@@ -24,7 +25,7 @@ class SettingsActivity : AppCompatActivity() {
 
         preferences = Preferences( this )
 
-        // fill the screen with what was saved before
+        // fill the screen with what was saved last time
         nameInput = findViewById( R.id.nameInput )
         nameInput.setText( preferences.getUserName( ) )
         showGenres = findViewById( R.id.showGenres )
@@ -36,23 +37,28 @@ class SettingsActivity : AppCompatActivity() {
         showRatings = findViewById( R.id.showRatings )
         showRatings.isChecked = preferences.getShowRatings( )
 
-        var saveButton : Button = findViewById( R.id.saveButton )
-        saveButton.setOnClickListener { save( ) }
-        var backButton : Button = findViewById( R.id.backButton )
-        backButton.setOnClickListener { finish( ) }
+        val saveButton = findViewById<Button>(R.id.saveButton)
+        saveButton.setOnClickListener { save() }
+        // just closes the screen without saving changes
+        val backButton = findViewById<Button>(R.id.backButton)
+        backButton.setOnClickListener { finish() }
+
     }
 
+    // write the updated settings to SharedPreferences and close the screen
     fun save( ) {
-        var name : String = nameInput.text.toString( ).trim( )
-        if( name.isNotEmpty( ) )
-            preferences.setUserName( name )
+        val name = nameInput.text.toString().trim()
+        // only update the name if they actually typed something
+        if (name.isNotEmpty()) {
+            preferences.setUserName(name)
+        }
 
-        preferences.setShowGenres( showGenres.isChecked )
-        preferences.setShowDescriptions( showDescriptions.isChecked )
-        preferences.setShowReleaseDates( showReleaseDates.isChecked )
-        preferences.setShowRatings( showRatings.isChecked )
+        preferences.setShowGenres(showGenres.isChecked)
+        preferences.setShowDescriptions(showDescriptions.isChecked)
+        preferences.setShowReleaseDates(showReleaseDates.isChecked)
+        preferences.setShowRatings(showRatings.isChecked)
 
-        Toast.makeText( this, "Settings saved", Toast.LENGTH_SHORT ).show( )
-        finish( )
+        Toast.makeText(this, "Settings saved", Toast.LENGTH_SHORT).show()
+        finish()
     }
 }

@@ -13,6 +13,7 @@ import com.example.moviematch.model.Movie
 import com.example.moviematch.model.PosterTask
 import com.example.moviematch.model.Preferences
 
+// main swiping screen where everyone votes on movies until a match is found
 class SwipeActivity : AppCompatActivity() {
 
     private var page: Int = 1
@@ -22,7 +23,7 @@ class SwipeActivity : AppCompatActivity() {
     private var code : String = ""
     private var movies : ArrayList<Movie> = ArrayList<Movie>( )
     private var index : Int = 0
-    private var matchOpened : Boolean = false
+    private var matchOpened : Boolean = false // only open once
 
     private lateinit var preferences : Preferences
     private lateinit var progressText : TextView
@@ -39,10 +40,16 @@ class SwipeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_swipe)
 
-        code = intent.getStringExtra( "ROOM_CODE" ) ?: ""
-        // keep our place if the screen rotates
-        index = savedInstanceState?.getInt( KEY_INDEX ) ?: 0
-        preferences = Preferences( this )
+        val roomCode = intent.getStringExtra("ROOM_CODE")
+        if (roomCode != null) {
+            code = roomCode
+        }
+
+        // keep our place in the movie list if the screen rotates
+        if (savedInstanceState != null) {
+            index = savedInstanceState.getInt(KEY_INDEX, 0)
+        }
+        preferences = Preferences(this)
 
         progressText = findViewById( R.id.progressText )
         poster = findViewById( R.id.poster )
@@ -59,6 +66,7 @@ class SwipeActivity : AppCompatActivity() {
         var dislikeButton : Button = findViewById( R.id.dislikeButton )
         dislikeButton.setOnClickListener { vote( false ) }
 
+        // fetch the first page of movies from the API
         showMessage( "Loading movies..." )
         controller.loadMovies(page) { list ->
             runOnUiThread {
@@ -68,6 +76,7 @@ class SwipeActivity : AppCompatActivity() {
         }
     }
 
+    // save current index before screen rotation destroys the activity
     override fun onSaveInstanceState( outState : Bundle ) {
         super.onSaveInstanceState( outState )
         outState.putInt( KEY_INDEX, index )
@@ -78,18 +87,18 @@ class SwipeActivity : AppCompatActivity() {
         controller.stopWatching( )
     }
 
-    fun onMoviesLoaded( list : ArrayList<Movie>? ) {
-        if( list == null || list.isEmpty( ) ) {
-            showMessage( "Couldn't load movies. Check your internet." )
+    fun onMoviesLoaded( list: ArrayList<Movie>? ) {
+        if (list == null || list.isEmpty()) {
+            showMessage("Couldn't load movies. Check your internet.")
             return
         }
         movies = list
 
-        // a match can come from anyone's vote, so everyone in the room sees it
-        controller.watchForMatch( code, movies ) { movie ->
-            runOnUiThread { openMatch( movie ) }
+        // start listening for a match from anyone in the room
+        controller.watchForMatch(code, movies) { movie ->
+            runOnUiThread { openMatch(movie) }
         }
-        updateView( )
+        updateView()
     }
 
     // hides the card and shows a message in the middle of the screen
@@ -142,30 +151,39 @@ class SwipeActivity : AppCompatActivity() {
         movieDescription.text = movie.overview
         movieDescription.visibility = if( preferences.getShowDescriptions( ) ) View.VISIBLE else View.GONE
 
-        var details : ArrayList<String> = ArrayList<String>( )
-        if( preferences.getShowReleaseDates( ) && movie.releaseDate.isNotEmpty( ) )
-            details.add( movie.releaseDate )
-        if( preferences.getShowRatings( ) )
-            details.add( "★ " + String.format( "%.1f", movie.voteAverage ) )
+        val details = ArrayList<String>()
+        if (preferences.getShowReleaseDates() && movie.releaseDate.isNotEmpty()) {
+            details.add(movie.releaseDate)
+        }
+        if (preferences.getShowRatings()) {
+            details.add("★ " + String.format("%.1f", movie.voteAverage))
+        }
         movieDetails.text = details.joinToString( "  ·  " )
         movieDetails.visibility = if( details.isEmpty( ) ) View.GONE else View.VISIBLE
 
         loadPoster( movie )
     }
 
-    fun loadPoster( movie : Movie ) {
-        poster.setImageResource( R.drawable.poster_placeholder )
-        var url : String = controller.getPosterUrl( movie ) ?: return
-        var forIndex : Int = index
+    // downloads the poster on a background thread
+    fun loadPoster( movie: Movie ) {
+        poster.setImageResource(R.drawable.poster_placeholder)
+        val url = controller.getPosterUrl(movie)
+        if ( url == null ) {
+            return
+        }
+
+        val forIndex = index
         PosterTask( url ) { bitmap ->
             runOnUiThread {
-                // ignore it if the user already moved on to the next movie
-                if( bitmap != null && forIndex == index && !isDestroyed )
+                // ignore the image if the user already swiped past this movie
+                if ( bitmap != null && forIndex == index && !isDestroyed ) {
                     poster.setImageBitmap( bitmap )
+                }
             }
-        }.start( )
+        }.start()
     }
 
+    // send vote to firebase and move to the next movie
     fun vote( liked : Boolean ) {
         if( index >= movies.size )
             return
@@ -175,6 +193,7 @@ class SwipeActivity : AppCompatActivity() {
         updateView( )
     }
 
+    // jump to MatchActivity and pass along the winning movie's details
     fun openMatch( movie : Movie ) {
         if( matchOpened || isDestroyed )
             return
